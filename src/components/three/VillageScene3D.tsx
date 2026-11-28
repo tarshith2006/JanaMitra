@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Float, Html } from '@react-three/drei';
+import { Float } from '@react-three/drei';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { VillageFallback2D } from './VillageFallback2D.tsx';
@@ -64,6 +64,65 @@ const StudioEnvironment: React.FC = () => {
     };
   }, [gl, scene]);
   return null;
+};
+
+const NodeLabelSprite: React.FC<{ label: string; accentColor: string }> = ({
+  label,
+  accentColor,
+}) => {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 72;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const x = 10;
+      const y = 10;
+      const w = canvas.width - 20;
+      const h = canvas.height - 20;
+      const r = 14;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+
+      ctx.fillStyle = 'rgba(12, 27, 51, 0.92)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = accentColor;
+      ctx.stroke();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, canvas.width / 2, canvas.height / 2 + 1);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }, [label, accentColor]);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+    };
+  }, [texture]);
+
+  return (
+    <sprite position={[0, 0.72, 0]} scale={[2.1, 0.6, 1]}>
+      <spriteMaterial map={texture} transparent depthWrite={false} />
+    </sprite>
+  );
 };
 
 const VillageWorld: React.FC<{
@@ -451,11 +510,7 @@ const VillageWorld: React.FC<{
                     metalness={0.55}
                   />
                 </mesh>
-                <Html center distanceFactor={13} zIndexRange={[10, 0]}>
-                  <div className="pointer-events-none select-none rounded-md border border-white/25 bg-[#0C1B33]/85 px-2.5 py-1 text-[11px] font-semibold text-white shadow-md whitespace-nowrap">
-                    {node.label}
-                  </div>
-                </Html>
+                <NodeLabelSprite label={node.label} accentColor={node.color} />
               </group>
             </Float>
           );
