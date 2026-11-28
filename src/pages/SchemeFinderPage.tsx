@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ExternalLink, Info, Sparkles } from 'lucide-react';
 import { matchSchemes, type MatchedScheme } from '../../shared/data/schemes.ts';
-import { isOfficialPortalUrl, schemeFinderSchema, type SchemeFinderInput } from '../../shared/schemas.ts';
+import { schemeFinderSchema, type SchemeFinderInput } from '../../shared/schemas.ts';
+import { OfficialPortalLink } from '../components/OfficialPortalLink.tsx';
 
 export const SchemeFinderPage: React.FC = () => {
   const { t } = useTranslation();
@@ -230,19 +231,16 @@ export const SchemeFinderPage: React.FC = () => {
                   </div>
                 </div>
 
-                {isOfficialPortalUrl(scheme.officialPortalUrl) && (
-                  <div className="mt-5">
-                    <a
-                      href={scheme.officialPortalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[#D95B07] transition hover:border-[#D95B07] dark:text-[#F97316]"
-                    >
-                      Verify & Apply on Official Portal
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                )}
+                <div className="mt-5">
+                  <OfficialPortalLink
+                    href={scheme.officialPortalUrl}
+                    label={scheme.name}
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[#D95B07] transition hover:border-[#D95B07] dark:text-[#F97316]"
+                  >
+                    Verify & Apply on Official Portal
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </OfficialPortalLink>
+                </div>
               </article>
             ))
           )}

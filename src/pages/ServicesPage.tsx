@@ -7,7 +7,7 @@ import {
   type GovernanceService,
   type ServiceCategory,
 } from '../../shared/data/services.ts';
-import { isOfficialPortalUrl } from '../../shared/schemas.ts';
+import { OfficialPortalLink } from '../components/OfficialPortalLink.tsx';
 import { ScrollReveal, TiltCard3D } from '../components/motion/MotionPrimitives.tsx';
 
 const CATEGORIES: Array<'All' | ServiceCategory> = [
@@ -131,7 +131,6 @@ export const ServicesPage: React.FC = () => {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((srv) => {
-            const safeUrl = isOfficialPortalUrl(srv.officialPortalUrl);
             return (
               <ScrollReveal key={srv.id}>
                 <TiltCard3D className="flex h-full flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
@@ -161,21 +160,18 @@ export const ServicesPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedService(srv)}
-                      className="min-h-[42px] flex-1 rounded-lg bg-[#0C1B33] px-3.5 text-xs font-semibold text-white transition hover:bg-[#193259] dark:bg-[var(--bg-surface-muted)] dark:text-white dark:hover:bg-[#1e3357] whitespace-nowrap"
+                      className="relative z-20 min-h-[42px] flex-1 rounded-lg bg-[#0C1B33] px-3.5 text-xs font-semibold text-white transition hover:bg-[#193259] dark:bg-[var(--bg-surface-muted)] dark:text-white dark:hover:bg-[#1e3357] whitespace-nowrap"
                     >
                       Step-by-Step Guide
                     </button>
-                    {safeUrl && (
-                      <a
-                        href={srv.officialPortalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#0F766E] transition hover:bg-[var(--bg-surface-muted)] dark:text-[#2DD4BF] whitespace-nowrap shrink-0"
-                      >
-                        {t('common.officialPortal')}
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
+                    <OfficialPortalLink
+                      href={srv.officialPortalUrl}
+                      label={srv.officialPortalLabel}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#0F766E] transition hover:bg-[var(--bg-surface-muted)] dark:text-[#2DD4BF] whitespace-nowrap shrink-0"
+                    >
+                      {t('common.officialPortal')}
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </OfficialPortalLink>
                   </div>
                 </TiltCard3D>
               </ScrollReveal>
@@ -258,17 +254,14 @@ export const ServicesPage: React.FC = () => {
             </div>
 
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
-              {isOfficialPortalUrl(selectedService.officialPortalUrl) && (
-                <a
-                  href={selectedService.officialPortalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#D95B07] px-5 text-sm font-semibold text-white transition hover:bg-[#BE4D04]"
-                >
-                  Open {selectedService.officialPortalLabel}
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
+              <OfficialPortalLink
+                href={selectedService.officialPortalUrl}
+                label={selectedService.officialPortalLabel}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#D95B07] px-5 text-sm font-semibold text-white transition hover:bg-[#BE4D04]"
+              >
+                Open {selectedService.officialPortalLabel}
+                <ExternalLink className="h-4 w-4" />
+              </OfficialPortalLink>
               <button
                 type="button"
                 onClick={() => setSelectedService(null)}

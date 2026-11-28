@@ -18,6 +18,7 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api.ts';
+import { OfficialPortalLink } from '../components/OfficialPortalLink.tsx';
 import {
   AnimatedCounter,
   MagneticButton,
@@ -515,14 +516,13 @@ export const HomePage: React.FC = () => {
                   <ShieldCheck className="h-4 w-4" />
                   Launch Scam Simulator
                 </Link>
-                <a
+                <OfficialPortalLink
                   href="https://cybercrime.gov.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  label="National Cybercrime Portal (1930)"
                   className="text-sm font-medium text-sky-300 underline-offset-4 hover:underline"
                 >
                   National Cybercrime Portal (1930)
-                </a>
+                </OfficialPortalLink>
               </div>
             </ScrollReveal>
 
