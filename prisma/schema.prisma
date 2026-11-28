@@ -1,0 +1,101 @@
+// Prisma schema reference for GramSeva Digital (SQLite)
+// Runtime persistence uses better-sqlite3 with identical tables and parameterized queries
+// so the app runs instantly in zero-config environments without external engine downloads.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(cuid())
+  name         String
+  email        String           @unique
+  passwordHash String
+  role         String           @default("citizen") // citizen | volunteer | admin
+  village      String?
+  createdAt    DateTime         @default(now())
+  progress     LessonProgress[]
+  grievances   GrievanceTicket[]
+}
+
+model SurveyResponse {
+  id                  String   @id @default(cuid())
+  ageGroup            String
+  villageOrMandal     String
+  usesSmartphone      Boolean
+  usesInternet        Boolean
+  awarenessLevel      String   // none | low | moderate | high
+  servicesAwareOf     String   // JSON string array
+  usageFrequency      String   // never | monthly | weekly | daily
+  problemsFaced       String   // JSON string array
+  paymentConfidence   Int      // 1-5 scale
+  preferredLanguage   String   // en | te | hi
+  consentGiven        Boolean
+  submittedOfflineAt  String?
+  createdAt           DateTime @default(now())
+}
+
+model AwarenessEvent {
+  id            String              @id @default(cuid())
+  title         String
+  venueType     String              // school | panchayat | csc
+  location      String
+  eventDate     String
+  timeSlot      String
+  description   String
+  capacity      Int
+  registrations EventRegistration[]
+}
+
+model EventRegistration {
+  id          String         @id @default(cuid())
+  eventId     String
+  event       AwarenessEvent @relation(fields: [eventId], references: [id])
+  participant String
+  phoneLast4  String?
+  village     String
+  createdAt   DateTime       @default(now())
+}
+
+model VolunteerSignup {
+  id           String   @id @default(cuid())
+  fullName     String
+  college      String
+  department   String
+  email        String
+  languages    String   // JSON string array
+  availability String
+  createdAt    DateTime @default(now())
+}
+
+model GrievanceTicket {
+  id           String   @id @default(cuid())
+  trackingCode String   @unique
+  category     String
+  village      String
+  subject      String
+  description  String
+  status       String   @default("Submitted") // Submitted | In Review | Resolved
+  resolution   String?
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  lessonId    String
+  completed   Boolean  @default(false)
+  quizScore   Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+}

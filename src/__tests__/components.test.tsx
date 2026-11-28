@@ -1,0 +1,44 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import { SchemeFinderPage } from '../pages/SchemeFinderPage.tsx';
+import { ServicesPage } from '../pages/ServicesPage.tsx';
+import { StaySafePage } from '../pages/StaySafePage.tsx';
+
+describe('Core Page Component Tests', () => {
+  it('filters e-Governance services by search query', () => {
+    render(
+      <MemoryRouter>
+        <ServicesPage />
+      </MemoryRouter>
+    );
+    const search = screen.getByLabelText(/search e-governance services/i);
+    fireEvent.change(search, { target: { value: 'DigiLocker' } });
+    expect(screen.getByText(/DigiLocker Digital Document Wallet/i)).toBeInTheDocument();
+  });
+
+  it('displays informational disclaimer and matched schemes on Scheme Finder', () => {
+    render(
+      <MemoryRouter>
+        <SchemeFinderPage />
+      </MemoryRouter>
+    );
+    expect(screen.getAllByText(/Informational\. Verify on official portal\./i).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Find Matching Schemes/i }));
+    expect(screen.getByText(/PM-KISAN Samman Nidhi/i)).toBeInTheDocument();
+  });
+
+  it('evaluates scam simulator choice and reveals red flags on Stay Safe Online', () => {
+    render(
+      <MemoryRouter>
+        <StaySafePage />
+      </MemoryRouter>
+    );
+    const safeButton = screen.getByRole('button', {
+      name: /Hang up immediately and check your bank branch if unsure/i,
+    });
+    fireEvent.click(safeButton);
+    expect(screen.getByText(/Safe Choice/i)).toBeInTheDocument();
+    expect(screen.getByText(/Red Flags to Notice/i)).toBeInTheDocument();
+  });
+});

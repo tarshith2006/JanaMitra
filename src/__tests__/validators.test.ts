@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { getAskGramSevaReply } from '../../shared/data/chatbot.ts';
+import { matchSchemes } from '../../shared/data/schemes.ts';
+import { GOVERNANCE_SERVICES } from '../../shared/data/services.ts';
+import {
+  calculateSafetyScore,
+  containsSensitiveId,
+  grievanceCreateSchema,
+  isOfficialPortalUrl,
+  surveySchema,
+} from '../../shared/schemas.ts';
+
+describe('Privacy & Security Validators', () => {
+  it('blocks 12-digit Aadhaar-like strings in free text fields', () => {
+    expect(containsSensitiveId('My Aadhaar is 1234 5678 9012')).toBe(true);
+    expect(containsSensitiveId('ID: 1234-5678-9012')).toBe(true);
+    expect(containsSensitiveId('Helpline 1930 in Vizianagaram')).toBe(false);
+
+    const rejected = grievanceCreateSchema.safeParse({
+      category: 'Aadhaar & DigiLocker',
+      village: 'Denkada',
+      subject: 'Update problem',
+      description: 'Please check my number 1234 5678 9012 immediately',
+    });
+    expect(rejected.success).toBe(false);
+  });
+
+  it('validates that every listed service links exclusively to official government/NPCI portals', () => {
+    for (const srv of GOVERNANCE_SERVICES) {
+      expect(isOfficialPortalUrl(srv.officialPortalUrl)).toBe(true);
+    }
+    expect(isOfficialPortalUrl('https://pmkisan-bonus.xyz')).toBe(false);
+    expect(isOfficialPortalUrl('http://pmkisan.gov.in')).toBe(false);
+  });
+
+  it('requires informed consent on field surveys', () => {
+    const res = surveySchema.safeParse({
+      ageGroup: '26-35',
+      villageOrMandal: 'Nellimarla',
+      usesSmartphone: true,
+      usesInternet: true,
+      awarenessLevel: 'low',
+      servicesAwareOf: ['UPI / BHIM'],
+      usageFrequency: 'weekly',
+      problemsFaced: ['Language barrier'],
+      paymentConfidence: 3,
+      preferredLanguage: 'te',
+      consentGiven: false,
+    });
+    expect(res.success).toBe(false);
+  });
+});
+
+describe('Scheme Matching & Scoring Utilities', () => {
+  it('matches PM-KISAN and AP Grama Sachivalayam for Andhra Pradesh farmers', () => {
+    const matches = matchSchemes({
+      age: 40,
+      occupation: 'farmer',
+      state: 'Andhra Pradesh',
+      annualIncome: 'below_1_lakh',
+    });
+    const ids = matches.map((m) => m.scheme.id);
+    expect(ids).toContain('pm-kisan');
+    expect(ids).toContain('ap-grama-sachivalayam');
+  });
+
+  it('calculates safety quiz tiers accurately', () => {
+    expect(calculateSafetyScore(5, 5)).toEqual({ percentage: 100, level: 'Cyber Guardian' });
+    expect(calculateSafetyScore(3, 5)).toEqual({ percentage: 60, level: 'Cautious Citizen' });
+    expect(calculateSafetyScore(1, 5)).toEqual({ percentage: 20, level: 'Needs Practice' });
+  });
+
+  it('replies in Telugu, Hindi, and English for Ask GramSeva FAQ rules', () => {
+    const teReply = getAskGramSevaReply('UPI PIN safety', 'te');
+    expect(teReply.answer).toContain('UPI PIN');
+    const hiReply = getAskGramSevaReply('1930 fraud', 'hi');
+    expect(hiReply.answer).toContain('1930');
+    const fallback = getAskGramSevaReply('completely unrelated query xyz', 'en');
+    expect(fallback.isFallback).toBe(true);
+  });
+});
