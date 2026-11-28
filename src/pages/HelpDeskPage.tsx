@@ -115,13 +115,13 @@ export const HelpDeskPage: React.FC = () => {
     <div className="space-y-10">
       <div className="max-w-3xl">
         <p className="text-xs font-semibold text-[#D95B07] dark:text-[#F97316]">
-          Citizen Assistance · Rule-Based Trilingual FAQ & Human Help Desk
+          Citizen Assistance · AI Chat, Live Voice & Speech-to-Text Help Desk
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-          Grievance & Help Desk
+          Grievance & AI Help Desk
         </h1>
         <p className="mt-3 text-base text-[var(--text-secondary)]">
-          Ask quick e-governance questions in English, Telugu, or Hindi, lodge a community help request without sharing Aadhaar/PINs, and track ticket progress.
+          Chat or speak in real time with GramSeva AI in English, Telugu, or Hindi, transcribe your voice into a community help request without sharing Aadhaar/PINs, and track ticket progress.
         </p>
       </div>
 
@@ -189,9 +189,14 @@ export const HelpDeskPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="grv-desc" className="block text-xs font-semibold text-[var(--text-primary)]">
-                Describe the difficulty you faced
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="grv-desc" className="block text-xs font-semibold text-[var(--text-primary)]">
+                  Describe the difficulty you faced
+                </label>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Tip: Use the Transcribe tab to dictate by voice
+                </span>
+              </div>
               <textarea
                 id="grv-desc"
                 required
@@ -231,9 +236,17 @@ export const HelpDeskPage: React.FC = () => {
           </form>
         </section>
 
-        {/* Embedded Ask GramSeva Chatbot */}
+        {/* Embedded Ask GramSeva AI Hub (Chat, Live Voice & Transcribe) */}
         <section className="lg:col-span-5">
-          <AskGramSevaWidget embedded />
+          <AskGramSevaWidget
+            embedded
+            onUseTranscriptInForm={(text) =>
+              setForm((f) => ({
+                ...f,
+                description: f.description.trim() ? `${f.description.trim()}\n${text}` : text,
+              }))
+            }
+          />
         </section>
       </div>
 

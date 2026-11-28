@@ -1,6 +1,6 @@
 {
   "name": "GramSeva Digital",
   "description": "Empowering Rural India, Digitally — A multilingual e-governance guide, digital literacy academy, cyber safety trainer, and community field survey platform.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

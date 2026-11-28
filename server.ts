@@ -8,7 +8,9 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import './server/db.ts';
+import { attachLiveVoiceBridge } from './server/liveVoiceBridge.ts';
 import { csrfProtection, sendError } from './server/middleware/auth.ts';
+import { aiRouter } from './server/routes/ai.ts';
 import { authRouter } from './server/routes/auth.ts';
 import { eventsRouter } from './server/routes/events.ts';
 import { grievancesRouter } from './server/routes/grievances.ts';
@@ -50,6 +52,8 @@ async function startServer() {
     })
   );
 
+  // Allow larger base64 audio payloads exclusively on the transcription route
+  app.use('/api/ai/transcribe', express.json({ limit: '12mb' }));
   app.use(express.json({ limit: '128kb' }));
   app.use(cookieParser());
 
@@ -76,6 +80,7 @@ async function startServer() {
     res.json({ status: 'ok', service: 'gramseva-digital', timestamp: new Date().toISOString() });
   });
 
+  app.use('/api/ai', aiRouter);
   app.use('/api/auth', authLimiter, authRouter);
   app.use('/api/surveys', surveysRouter);
   app.use('/api/events', eventsRouter);
@@ -85,6 +90,9 @@ async function startServer() {
   app.use('/api/*', (_req, res) => {
     sendError(res, 404, 'NOT_FOUND', 'API route not found.');
   });
+
+  // Real-time Gemini Live API voice bridge on /api/ai/live
+  attachLiveVoiceBridge(httpServer);
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
