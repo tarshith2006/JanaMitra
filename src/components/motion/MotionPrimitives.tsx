@@ -126,20 +126,12 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({ children, className = ''
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (reduced || !cardRef.current) return;
-    const target = e.target as HTMLElement | null;
-    // Pause 3D transform jitter when hovering clickable links/buttons so clicks never miss
-    if (target?.closest('a, button')) {
-      if (tilt.active) {
-        setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-      }
-      return;
-    }
     const rect = cardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     setTilt({
-      rx: (0.5 - y) * 6,
-      ry: (x - 0.5) * 6,
+      rx: (0.5 - y) * 8,
+      ry: (x - 0.5) * 8,
       gx: x * 100,
       gy: y * 100,
       active: true,
@@ -159,9 +151,7 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({ children, className = ''
         reduced
           ? undefined
           : {
-              transform: tilt.active
-                ? `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
-                : undefined,
+              transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
               transition: tilt.active
                 ? 'transform 80ms linear'
                 : 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
@@ -169,12 +159,10 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({ children, className = ''
       }
       className={`relative overflow-hidden ${className}`}
     >
-      {!reduced && (
+      {!reduced && tilt.active && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-200 ${
-            tilt.active ? 'opacity-40' : 'opacity-0'
-          }`}
+          className="pointer-events-none absolute inset-0 z-10 opacity-40"
           style={{
             background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.28), transparent 58%)`,
           }}

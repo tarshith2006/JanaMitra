@@ -6,7 +6,6 @@ import {
   type SampleMandiPrice,
   type SampleWeatherForecast,
 } from '../../shared/data/farmer.ts';
-import { OfficialPortalLink } from '../components/OfficialPortalLink.tsx';
 import { SkeletonCard } from '../components/motion/MotionPrimitives.tsx';
 
 export const FarmerHubPage: React.FC = () => {
@@ -87,14 +86,15 @@ export const FarmerHubPage: React.FC = () => {
                   District Weather Outlook
                 </h2>
               </div>
-              <OfficialPortalLink
+              <a
                 href="https://mausam.imd.gov.in/"
-                label="IMD Mausam Official Portal"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#0F766E] hover:bg-[var(--bg-surface-muted)] dark:text-[#2DD4BF]"
               >
                 Live IMD Mausam
                 <ExternalLink className="h-3.5 w-3.5" />
-              </OfficialPortalLink>
+              </a>
             </div>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-12">
@@ -210,14 +210,15 @@ export const FarmerHubPage: React.FC = () => {
                   Regional Mandi Price Benchmarks
                 </h2>
               </div>
-              <OfficialPortalLink
+              <a
                 href="https://www.enam.gov.in/"
-                label="e-NAM Official Portal"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#D95B07] hover:bg-[var(--bg-surface-muted)] dark:text-[#F97316]"
               >
                 Check Official e-NAM Portal
                 <ExternalLink className="h-3.5 w-3.5" />
-              </OfficialPortalLink>
+              </a>
             </div>
 
             <div className="mt-5 overflow-x-auto">

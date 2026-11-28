@@ -6,7 +6,6 @@ import {
   SCAM_SCENARIOS,
 } from '../../shared/data/safety.ts';
 import { calculateSafetyScore } from '../../shared/schemas.ts';
-import { OfficialPortalLink } from '../components/OfficialPortalLink.tsx';
 
 export const StaySafePage: React.FC = () => {
   const [activeScenarioIdx, setActiveScenarioIdx] = useState(0);
@@ -45,14 +44,15 @@ export const StaySafePage: React.FC = () => {
             <PhoneCall className="h-4 w-4" />
             National Cybercrime Helpline: <span className="font-mono-tabular text-base">1930</span>
           </p>
-          <OfficialPortalLink
+          <a
             href="https://cybercrime.gov.in/"
-            label="National Cybercrime Reporting Portal"
+            target="_blank"
+            rel="noopener noreferrer"
             className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] underline"
           >
             Report online at cybercrime.gov.in
             <ExternalLink className="h-3.5 w-3.5" />
-          </OfficialPortalLink>
+          </a>
         </div>
       </div>
 
