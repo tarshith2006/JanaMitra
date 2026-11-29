@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import '../i18n/index.ts';
+import { GlobalSearchBar } from '../components/GlobalSearchBar.tsx';
 import { SchemeFinderPage } from '../pages/SchemeFinderPage.tsx';
 import { ServicesPage } from '../pages/ServicesPage.tsx';
 import { StaySafePage } from '../pages/StaySafePage.tsx';
@@ -40,5 +42,21 @@ describe('Core Page Component Tests', () => {
     fireEvent.click(safeButton);
     expect(screen.getByText(/Safe Choice/i)).toBeInTheDocument();
     expect(screen.getByText(/Red Flags to Notice/i)).toBeInTheDocument();
+  });
+
+  it('searches across services, schemes, and literacy topics from the global header search bar', () => {
+    render(
+      <MemoryRouter>
+        <GlobalSearchBar />
+      </MemoryRouter>
+    );
+    const input = screen.getByRole('searchbox', {
+      name: /search services, schemes, or literacy lessons/i,
+    });
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'PM-KISAN' } });
+    expect(screen.getByText(/e-Governance Services/i)).toBeInTheDocument();
+    expect(screen.getByText(/Welfare Schemes/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/PM-KISAN Samman Nidhi/i).length).toBeGreaterThanOrEqual(2);
   });
 });

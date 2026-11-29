@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getAskGramSevaReply } from '../../shared/data/chatbot.ts';
 import { matchSchemes, WELFARE_SCHEMES } from '../../shared/data/schemes.ts';
 import { GOVERNANCE_SERVICES } from '../../shared/data/services.ts';
+import { searchGramSeva } from '../../shared/search.ts';
 import {
   calculateSafetyScore,
   containsSensitiveId,
@@ -101,5 +102,20 @@ describe('Scheme Matching & Scoring Utilities', () => {
     expect(hiReply.answer).toContain('1930');
     const fallback = getAskGramSevaReply('completely unrelated query xyz', 'en');
     expect(fallback.isFallback).toBe(true);
+  });
+
+  it('searches across services, schemes, and literacy lessons with deep-link routes', () => {
+    const upiResults = searchGramSeva('UPI');
+    expect(upiResults.services.some((r) => r.to === '/services?service=upi-bhim')).toBe(true);
+    expect(upiResults.literacy.some((r) => r.to.startsWith('/literacy?lesson='))).toBe(true);
+
+    const kisanResults = searchGramSeva('PM-KISAN');
+    expect(kisanResults.services.some((r) => r.to === '/services?service=pm-kisan')).toBe(true);
+    expect(kisanResults.schemes.some((r) => r.to === '/schemes?scheme=pm-kisan')).toBe(true);
+
+    const filteredSchemesOnly = searchGramSeva('scholarship', 'scheme');
+    expect(filteredSchemesOnly.schemes.length).toBeGreaterThan(0);
+    expect(filteredSchemesOnly.services.length).toBe(0);
+    expect(filteredSchemesOnly.literacy.length).toBe(0);
   });
 });

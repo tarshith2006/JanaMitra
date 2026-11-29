@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ExternalLink, FileText, MapPin, Search, X } from 'lucide-react';
@@ -24,12 +24,43 @@ export const ServicesPage: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCat = (searchParams.get('category') as 'All' | ServiceCategory) || 'All';
+  const initialQuery = searchParams.get('q') || '';
+  const serviceParam = searchParams.get('service');
 
   const [category, setCategory] = useState<'All' | ServiceCategory>(
     CATEGORIES.includes(initialCat) ? initialCat : 'All'
   );
-  const [query, setQuery] = useState('');
-  const [selectedService, setSelectedService] = useState<GovernanceService | null>(null);
+  const [query, setQuery] = useState(initialQuery);
+  const [selectedService, setSelectedService] = useState<GovernanceService | null>(() =>
+    serviceParam ? GOVERNANCE_SERVICES.find((s) => s.id === serviceParam) ?? null : null
+  );
+
+  useEffect(() => {
+    const qParam = searchParams.get('q');
+    if (qParam !== null) {
+      setQuery(qParam);
+    }
+    const srvParam = searchParams.get('service');
+    if (srvParam) {
+      const matched = GOVERNANCE_SERVICES.find((s) => s.id === srvParam);
+      if (matched) {
+        setSelectedService(matched);
+      }
+    }
+    const catParam = searchParams.get('category') as 'All' | ServiceCategory | null;
+    if (catParam && CATEGORIES.includes(catParam)) {
+      setCategory(catParam);
+    }
+  }, [searchParams]);
+
+  const closeServiceModal = () => {
+    setSelectedService(null);
+    if (searchParams.has('service')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('service');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -208,7 +239,7 @@ export const ServicesPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedService(null)}
+                onClick={closeServiceModal}
                 aria-label="Close service guide"
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
               >
@@ -288,7 +319,7 @@ export const ServicesPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedService(null)}
+                onClick={closeServiceModal}
                 className="min-h-[46px] rounded-xl border border-[var(--border-subtle)] px-5 text-sm font-semibold text-[var(--text-primary)]"
               >
                 {t('common.close')}

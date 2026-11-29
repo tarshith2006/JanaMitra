@@ -19,6 +19,7 @@ import { apiRequest } from '../lib/api.ts';
 import { useAppStore } from '../store/useAppStore.ts';
 import { prefetchRoute } from '../App.tsx';
 import { AskGramSevaWidget } from './AskGramSevaWidget.tsx';
+import { GlobalSearchBar } from './GlobalSearchBar.tsx';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
@@ -103,9 +104,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         Skip to main content
       </a>
 
-      {/* Clean single-row 3-zone header */}
+      {/* Clean single-row header */}
       <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:gap-5 lg:px-8">
           {/* Zone 1: Single-line brand wordmark */}
           <Link
             to="/"
@@ -115,7 +116,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </Link>
 
           {/* Zone 2: Primary navigation links + clean More menu */}
-          <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex">
             {primaryNav.map((item) => (
               <NavLink
                 key={item.to}
@@ -173,8 +174,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
           </nav>
 
-          {/* Zone 3: Compact Language Switcher, Theme toggle, Install & Primary Account Action */}
+          {/* Zone 3: Global Search, Language Switcher, Theme toggle, Install & Account Action */}
           <div className="flex items-center gap-2 shrink-0">
+            <GlobalSearchBar />
             <div
               role="group"
               aria-label="Language switcher"

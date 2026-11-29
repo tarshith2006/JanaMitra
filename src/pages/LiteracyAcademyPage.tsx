@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Award,
   CheckCircle2,
@@ -14,8 +15,15 @@ import { useAppStore } from '../store/useAppStore.ts';
 
 export const LiteracyAcademyPage: React.FC = () => {
   const { user, lessonProgress, recordLessonProgress } = useAppStore();
+  const [searchParams] = useSearchParams();
+  const lessonParam = searchParams.get('lesson');
 
-  const [activeLessonId, setActiveLessonId] = useState(LITERACY_LESSONS[0].id);
+  const [activeLessonId, setActiveLessonId] = useState(() => {
+    if (lessonParam && LITERACY_LESSONS.some((l) => l.id === lessonParam)) {
+      return lessonParam;
+    }
+    return LITERACY_LESSONS[0].id;
+  });
   const [stepIndex, setStepIndex] = useState(0);
   const [mode, setMode] = useState<'learn' | 'quiz'>('learn');
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -24,6 +32,13 @@ export const LiteracyAcademyPage: React.FC = () => {
   const [speechUnavailable, setSpeechUnavailable] = useState(false);
   const [certificateName, setCertificateName] = useState(user?.name || '');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  useEffect(() => {
+    const nextLesson = searchParams.get('lesson');
+    if (nextLesson && LITERACY_LESSONS.some((l) => l.id === nextLesson)) {
+      setActiveLessonId(nextLesson);
+    }
+  }, [searchParams]);
 
   const activeLesson =
     LITERACY_LESSONS.find((l) => l.id === activeLessonId) || LITERACY_LESSONS[0];

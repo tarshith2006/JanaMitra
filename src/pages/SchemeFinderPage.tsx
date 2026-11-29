@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ExternalLink, Info, Sparkles } from 'lucide-react';
-import { matchSchemes, type MatchedScheme } from '../../shared/data/schemes.ts';
+import { useSearchParams } from 'react-router-dom';
+import { CheckCircle2, ExternalLink, Info, Sparkles, X } from 'lucide-react';
+import { matchSchemes, WELFARE_SCHEMES, type MatchedScheme } from '../../shared/data/schemes.ts';
 import { isOfficialPortalUrl, schemeFinderSchema, type SchemeFinderInput } from '../../shared/schemas.ts';
 
 export const SchemeFinderPage: React.FC = () => {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const highlightedSchemeId = searchParams.get('scheme');
+
   const [form, setForm] = useState<SchemeFinderInput>({
     age: 34,
     occupation: 'farmer',
@@ -21,6 +25,26 @@ export const SchemeFinderPage: React.FC = () => {
       annualIncome: 'below_1_lakh',
     })
   );
+
+  const displayedMatches = useMemo(() => {
+    if (!highlightedSchemeId) return matches;
+    const exactScheme = WELFARE_SCHEMES.find((s) => s.id === highlightedSchemeId);
+    if (!exactScheme) return matches;
+    const rest = matches.filter((m) => m.scheme.id !== highlightedSchemeId);
+    const existing = matches.find((m) => m.scheme.id === highlightedSchemeId);
+    const pinned: MatchedScheme = existing ?? {
+      scheme: exactScheme,
+      matchScore: 99,
+      reasons: ['Selected directly from Global Search'],
+    };
+    return [pinned, ...rest];
+  }, [matches, highlightedSchemeId]);
+
+  const clearHighlightedScheme = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('scheme');
+    setSearchParams(next, { replace: true });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -161,16 +185,28 @@ export const SchemeFinderPage: React.FC = () => {
 
         {/* Results List */}
         <div className="space-y-4 lg:col-span-8">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
-              Recommended Schemes ({matches.length})
+              Recommended Schemes ({displayedMatches.length})
             </h2>
-            <span className="text-xs text-[var(--text-muted)]">
-              Informational. Verify on official portal.
-            </span>
+            <div className="flex items-center gap-3">
+              {highlightedSchemeId && (
+                <button
+                  type="button"
+                  onClick={clearHighlightedScheme}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#D95B07] hover:underline dark:text-[#F97316]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Clear search selection
+                </button>
+              )}
+              <span className="text-xs text-[var(--text-muted)]">
+                Informational. Verify on official portal.
+              </span>
+            </div>
           </div>
 
-          {matches.length === 0 ? (
+          {displayedMatches.length === 0 ? (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
               <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
                 No direct matches for this combination
@@ -180,10 +216,16 @@ export const SchemeFinderPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            matches.map(({ scheme, reasons }) => (
+            displayedMatches.map(({ scheme, reasons }) => {
+              const isHighlighted = scheme.id === highlightedSchemeId;
+              return (
               <article
                 key={scheme.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
+                className={`rounded-2xl border bg-[var(--bg-surface)] p-6 transition-colors ${
+                  isHighlighted
+                    ? 'border-[#D95B07] ring-1 ring-[#D95B07]/30'
+                    : 'border-[var(--border-subtle)]'
+                }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
                   <span>
@@ -257,7 +299,8 @@ export const SchemeFinderPage: React.FC = () => {
                   </div>
                 )}
               </article>
-            ))
+              );
+            })
           )}
         </div>
       </div>
