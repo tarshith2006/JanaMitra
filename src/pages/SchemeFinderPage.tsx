@@ -231,16 +231,29 @@ export const SchemeFinderPage: React.FC = () => {
                 </div>
 
                 {isOfficialPortalUrl(scheme.officialPortalUrl) && (
-                  <div className="mt-5">
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     <a
                       href={scheme.officialPortalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      referrerPolicy="no-referrer"
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[#D95B07] transition hover:border-[#D95B07] dark:text-[#F97316]"
                     >
                       Verify & Apply on Official Portal
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
+                    {scheme.alternatePortalUrl && isOfficialPortalUrl(scheme.alternatePortalUrl) && (
+                      <a
+                        href={scheme.alternatePortalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        referrerPolicy="no-referrer"
+                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#0F766E] transition hover:bg-[var(--bg-surface-muted)] dark:text-[#2DD4BF]"
+                      >
+                        {scheme.alternatePortalLabel || 'Direct Ministry Portal'}
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                   </div>
                 )}
               </article>

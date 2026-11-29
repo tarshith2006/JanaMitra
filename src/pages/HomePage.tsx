@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import {
   ArrowRight,
   BookOpen,
@@ -100,8 +99,9 @@ export const HomePage: React.FC = () => {
 
   const pageRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
+  const manualOverrideRef = useRef(false);
+  const lastUiNightRef = useRef(0);
   const [nightValue, setNightValue] = useState(0);
-  const [manualOverride, setManualOverride] = useState(false);
   const [highlights, setHighlights] = useState<PublicSurveyHighlight | null>(null);
 
   useEffect(() => {
@@ -112,30 +112,23 @@ export const HomePage: React.FC = () => {
       });
   }, []);
 
-  // Lenis smooth scroll + GSAP ScrollTrigger scrubbing day->night village transition
+  // Native smooth scroll + GSAP ScrollTrigger scrubbing day->night village transition without per-pixel React re-renders
   useEffect(() => {
     if (reducedMotion) return;
-
-    const lenis = new Lenis({
-      duration: 1.05,
-      smoothWheel: true,
-    });
-
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: pageRef.current,
         start: 'top top',
         end: '+=1600',
-        scrub: 0.6,
+        scrub: 0.4,
         onUpdate: (self) => {
-          if (!manualOverride) {
+          if (!manualOverrideRef.current) {
             scrollProgressRef.current = self.progress;
-            setNightValue(self.progress);
+            if (Math.abs(self.progress - lastUiNightRef.current) >= 0.04 || self.progress === 0 || self.progress === 1) {
+              lastUiNightRef.current = self.progress;
+              setNightValue(self.progress);
+            }
           }
         },
       });
@@ -143,14 +136,13 @@ export const HomePage: React.FC = () => {
 
     return () => {
       ctx.revert();
-      gsap.ticker.remove(tick);
-      lenis.destroy();
     };
-  }, [reducedMotion, manualOverride]);
+  }, [reducedMotion]);
 
   const handleManualTimeSlider = (val: number) => {
-    setManualOverride(true);
+    manualOverrideRef.current = true;
     scrollProgressRef.current = val;
+    lastUiNightRef.current = val;
     setNightValue(val);
   };
 
@@ -516,12 +508,13 @@ export const HomePage: React.FC = () => {
                   Launch Scam Simulator
                 </Link>
                 <a
-                  href="https://cybercrime.gov.in/"
+                  href="https://www.mha.gov.in/en/divisionofmha/cyber-and-information-security-cis-division"
                   target="_blank"
                   rel="noopener noreferrer"
+                  referrerPolicy="no-referrer"
                   className="text-sm font-medium text-sky-300 underline-offset-4 hover:underline"
                 >
-                  National Cybercrime Portal (1930)
+                  Official MHA Cyber Safety Portal (1930)
                 </a>
               </div>
             </ScrollReveal>

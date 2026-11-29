@@ -170,6 +170,7 @@ export const ServicesPage: React.FC = () => {
                         href={srv.officialPortalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        referrerPolicy="no-referrer"
                         className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#0F766E] transition hover:bg-[var(--bg-surface-muted)] dark:text-[#2DD4BF] whitespace-nowrap shrink-0"
                       >
                         {t('common.officialPortal')}
@@ -258,17 +259,33 @@ export const ServicesPage: React.FC = () => {
             </div>
 
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
-              {isOfficialPortalUrl(selectedService.officialPortalUrl) && (
-                <a
-                  href={selectedService.officialPortalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#D95B07] px-5 text-sm font-semibold text-white transition hover:bg-[#BE4D04]"
-                >
-                  Open {selectedService.officialPortalLabel}
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {isOfficialPortalUrl(selectedService.officialPortalUrl) && (
+                  <a
+                    href={selectedService.officialPortalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    referrerPolicy="no-referrer"
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#D95B07] px-5 text-sm font-semibold text-white transition hover:bg-[#BE4D04]"
+                  >
+                    Open {selectedService.officialPortalLabel}
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
+                {selectedService.alternatePortalUrl &&
+                  isOfficialPortalUrl(selectedService.alternatePortalUrl) && (
+                    <a
+                      href={selectedService.alternatePortalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      referrerPolicy="no-referrer"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-4 text-xs font-semibold text-[#0F766E] transition hover:bg-[var(--bg-surface-muted)] dark:text-[#2DD4BF]"
+                    >
+                      {selectedService.alternatePortalLabel || 'Direct Ministry Portal'}
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+              </div>
               <button
                 type="button"
                 onClick={() => setSelectedService(null)}

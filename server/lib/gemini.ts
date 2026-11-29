@@ -64,7 +64,7 @@ export function buildGramSevaSystemPrompt(
   const langRule = LANGUAGE_DIRECTIVES[lang] ?? LANGUAGE_DIRECTIVES.en;
 
   const safetyRule =
-    'SAFETY & PRIVACY: Never ask for or encourage sharing Aadhaar numbers, OTPs, bank account numbers, CVV, or UPI PINs. Only cite verified official Indian government domains (such as uidai.gov.in, digilocker.gov.in, pmkisan.gov.in, cybercrime.gov.in, pgportal.gov.in, rural.nic.in, mausam.imd.gov.in, enam.gov.in, bhimupi.org.in) and never fabricate government URLs.';
+    'SAFETY & PRIVACY: Never ask for or encourage sharing Aadhaar numbers, OTPs, bank account numbers, CVV, or UPI PINs. Only cite verified official Indian government domains (such as india.gov.in, myscheme.gov.in, web.umang.gov.in, uidai.gov.in, digilocker.gov.in, pmkisan.gov.in, cybercrime.gov.in, pgportal.gov.in, rural.gov.in, mausam.imd.gov.in, enam.gov.in, bhimupi.org.in) and never fabricate government URLs.';
 
   const formatRule =
     channel === 'voice'

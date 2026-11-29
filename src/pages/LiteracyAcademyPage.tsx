@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { jsPDF } from 'jspdf';
 import {
   Award,
   CheckCircle2,
@@ -24,6 +23,7 @@ export const LiteracyAcademyPage: React.FC = () => {
   const [speaking, setSpeaking] = useState(false);
   const [speechUnavailable, setSpeechUnavailable] = useState(false);
   const [certificateName, setCertificateName] = useState(user?.name || '');
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const activeLesson =
     LITERACY_LESSONS.find((l) => l.id === activeLessonId) || LITERACY_LESSONS[0];
@@ -97,11 +97,15 @@ export const LiteracyAcademyPage: React.FC = () => {
     }
   };
 
-  const handleDownloadCertificate = () => {
-    const learnerName = (certificateName || user?.name || 'GramSeva Learner').trim();
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
-    const w = doc.internal.pageSize.getWidth();
-    const h = doc.internal.pageSize.getHeight();
+  const handleDownloadCertificate = async () => {
+    if (downloadingPdf) return;
+    setDownloadingPdf(true);
+    try {
+      const { jsPDF } = await import('jspdf');
+      const learnerName = (certificateName || user?.name || 'GramSeva Learner').trim();
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const w = doc.internal.pageSize.getWidth();
+      const h = doc.internal.pageSize.getHeight();
 
     // Clean civic certificate frame
     doc.setFillColor(247, 248, 250);
@@ -159,7 +163,10 @@ export const LiteracyAcademyPage: React.FC = () => {
       align: 'right',
     });
 
-    doc.save(`GramSeva-Digital-Certificate-${learnerName.replace(/\s+/g, '-')}.pdf`);
+      doc.save(`GramSeva-Digital-Certificate-${learnerName.replace(/\s+/g, '-')}.pdf`);
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   return (
@@ -468,12 +475,12 @@ export const LiteracyAcademyPage: React.FC = () => {
               />
               <button
                 type="button"
-                disabled={completedCount === 0}
+                disabled={completedCount === 0 || downloadingPdf}
                 onClick={handleDownloadCertificate}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0C1B33] px-5 text-sm font-semibold text-white transition hover:bg-[#193259] disabled:opacity-45 dark:bg-[#F97316] dark:text-slate-950"
               >
                 <Download className="h-4 w-4" />
-                Download PDF Certificate
+                {downloadingPdf ? 'Generating PDF…' : 'Download PDF Certificate'}
               </button>
             </div>
           </div>

@@ -17,6 +17,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus.ts';
 import { usePWAInstall } from '../hooks/usePWAInstall.ts';
 import { apiRequest } from '../lib/api.ts';
 import { useAppStore } from '../store/useAppStore.ts';
+import { prefetchRoute } from '../App.tsx';
 import { AskGramSevaWidget } from './AskGramSevaWidget.tsx';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -119,6 +120,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <NavLink
                 key={item.to}
                 to={item.to}
+                onMouseEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
                 className={({ isActive }) =>
                   `whitespace-nowrap shrink-0 text-sm font-medium transition-colors ${
                     isActive
@@ -152,6 +155,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       key={item.to}
                       to={item.to}
                       role="menuitem"
+                      onMouseEnter={() => prefetchRoute(item.to)}
+                      onFocus={() => prefetchRoute(item.to)}
                       className={({ isActive }) =>
                         `block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                           isActive
@@ -240,6 +245,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             ) : (
               <Link
                 to="/auth"
+                onMouseEnter={() => prefetchRoute('/auth')}
+                onFocus={() => prefetchRoute('/auth')}
                 className="hidden min-h-[38px] items-center rounded-lg bg-[#D95B07] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#BE4D04] sm:inline-flex whitespace-nowrap shrink-0"
               >
                 {t('nav.signIn')}

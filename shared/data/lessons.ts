@@ -90,7 +90,7 @@ export const LITERACY_LESSONS: LiteracyLesson[] = [
     steps: [
       {
         title: 'Spot Official Government Domains',
-        body: 'Genuine Indian government portals end in .gov.in or .nic.in (such as pmkisan.gov.in, digilocker.gov.in, rural.nic.in) and show a padlock icon (https://) in the address bar.',
+        body: 'Genuine Indian government portals end in .gov.in or .nic.in (such as india.gov.in, digilocker.gov.in, pmkisan.gov.in) and show a padlock icon (https://) in the address bar.',
         tip: 'Sites ending in .com, .xyz, or .site claiming to be PM-KISAN or Udyam are NOT official government portals.',
         speechText: 'Step one. Genuine Indian government websites end in dot gov dot in, or dot nic dot in, and start with https. Avoid dot com or dot xyz sites pretending to offer government schemes.',
       },

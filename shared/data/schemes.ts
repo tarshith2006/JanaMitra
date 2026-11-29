@@ -15,6 +15,8 @@ export interface WelfareScheme {
   howToApply: string[];
   documents: string[];
   officialPortalUrl: string;
+  alternatePortalUrl?: string;
+  alternatePortalLabel?: string;
 }
 
 export const WELFARE_SCHEMES: WelfareScheme[] = [
@@ -35,7 +37,9 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
       'Complete Aadhaar e-KYC and ensure your bank account is NPCI DBT-seeded.',
     ],
     documents: ['Land record (ROR / Passbook)', 'Aadhaar card', 'DBT-linked bank passbook'],
-    officialPortalUrl: 'https://pmkisan.gov.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/schemes/pm-kisan',
+    alternatePortalUrl: 'https://pmkisan.gov.in/',
+    alternatePortalLabel: 'pmkisan.gov.in (India Direct)',
   },
   {
     id: 'pmfby',
@@ -54,7 +58,9 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
       'Provide sowing certificate and land/tenancy record.',
     ],
     documents: ['Land record or tenancy agreement', 'Sowing declaration', 'Bank account details'],
-    officialPortalUrl: 'https://pmfby.gov.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/schemes/pmfby',
+    alternatePortalUrl: 'https://pmfby.gov.in/',
+    alternatePortalLabel: 'pmfby.gov.in (India Direct)',
   },
   {
     id: 'nsp-scholarships',
@@ -111,7 +117,9 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
       'Gram Panchayat verifies trade authenticity before training enrolment.',
     ],
     documents: ['Aadhaar card', 'Ration card', 'Bank account details'],
-    officialPortalUrl: 'https://pmvishwakarma.gov.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/schemes/pmv',
+    alternatePortalUrl: 'https://pmvishwakarma.gov.in/',
+    alternatePortalLabel: 'pmvishwakarma.gov.in (India Direct)',
   },
   {
     id: 'igndps-ignoaps',
@@ -126,11 +134,13 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
     benefitSummary: 'Monthly social security pension (central contribution supplemented by state pension top-ups).',
     eligibilitySummary: 'Senior citizens aged 60+ (or eligible widows aged 40+) from BPL / low-income households.',
     howToApply: [
-      'Apply through your Gram Panchayat / Village Secretariat or check nsap.nic.in.',
+      'Apply through your Gram Panchayat / Village Secretariat or check nsap.dord.gov.in.',
       'Complete household eligibility verification and link your bank account.',
     ],
     documents: ['Age proof', 'BPL / Income proof', 'Bank passbook'],
-    officialPortalUrl: 'https://nsap.nic.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/schemes/ignoaps',
+    alternatePortalUrl: 'https://nsap.dord.gov.in/',
+    alternatePortalLabel: 'nsap.dord.gov.in (India Direct)',
   },
   {
     id: 'day-nrlm',
@@ -149,7 +159,9 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
       'Explore official SHG guidelines on aajeevika.gov.in.',
     ],
     documents: ['Identity proof', 'SHG passbook / membership record', 'Savings bank account'],
-    officialPortalUrl: 'https://aajeevika.gov.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/schemes/day-nrlm',
+    alternatePortalUrl: 'https://aajeevika.gov.in/',
+    alternatePortalLabel: 'aajeevika.gov.in (India Direct)',
   },
   {
     id: 'ayushman-bharat',
@@ -168,7 +180,9 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
       'Complete e-KYC at your nearest CSC, Village Health Clinic, or empanelled hospital to download Ayushman Card.',
     ],
     documents: ['Ration card / Family ID', 'Aadhaar card for e-KYC'],
-    officialPortalUrl: 'https://pmjay.gov.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/schemes/ab-pmjay',
+    alternatePortalUrl: 'https://pmjay.gov.in/',
+    alternatePortalLabel: 'pmjay.gov.in (India Direct)',
   },
   {
     id: 'pmay-g',
@@ -183,11 +197,13 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
     benefitSummary: 'Financial assistance for constructing a pucca house with basic amenities, credited in construction-linked instalments.',
     eligibilitySummary: 'Houseless rural families or those living in kutcha houses validated by the Gram Sabha.',
     howToApply: [
-      'Check beneficiary list status on pmayg.nic.in with your Gram Panchayat.',
+      'Check beneficiary list status on pmayg.dord.gov.in with your Gram Panchayat.',
       'Submit consent and bank account details through the Block Development Office.',
     ],
     documents: ['Job card (MGNREGA) if available', 'Identity proof', 'Bank passbook'],
-    officialPortalUrl: 'https://pmayg.nic.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/schemes/pmay-g',
+    alternatePortalUrl: 'https://pmayg.dord.gov.in/',
+    alternatePortalLabel: 'pmayg.dord.gov.in (India Direct)',
   },
   {
     id: 'ap-grama-sachivalayam',
@@ -206,7 +222,9 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
       'Track applications online via official AP government portals.',
     ],
     documents: ['Rice / Ration card', 'Identity proof', 'Mobile number for SMS receipt'],
-    officialPortalUrl: 'https://gramawardsachivalayam.ap.gov.in/',
+    officialPortalUrl: 'https://www.myscheme.gov.in/search/state/Andhra%20Pradesh',
+    alternatePortalUrl: 'https://apseva.ap.gov.in/',
+    alternatePortalLabel: 'AP Seva Portal (India Direct)',
   },
   {
     id: 'pmgdisha-digital',
@@ -221,11 +239,13 @@ export const WELFARE_SCHEMES: WelfareScheme[] = [
     benefitSummary: 'Free certified online and centre-based digital and vocational skill courses in regional languages.',
     eligibilitySummary: 'Youth, students, and rural job seekers looking to build job-ready digital or trade skills.',
     howToApply: [
-      'Register free on skillindiadigital.gov.in using your mobile number.',
+      'Register free on msde.gov.in or Skill India Digital using your mobile number.',
       'Browse free courses in Digital Literacy, Agri-Tech, and Office Computing.',
     ],
     documents: ['Mobile number', 'Aadhaar e-KYC for verified certificates'],
-    officialPortalUrl: 'https://www.skillindiadigital.gov.in/',
+    officialPortalUrl: 'https://www.msde.gov.in/',
+    alternatePortalUrl: 'https://www.myscheme.gov.in/schemes/pmkvy',
+    alternatePortalLabel: 'Skill Schemes on myScheme',
   },
 ];
 

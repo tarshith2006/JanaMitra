@@ -40,7 +40,7 @@ const TIMELINE = [
 const REFERENCES = [
   'Oxfam India (2022). India Inequality Report 2022: Digital Divide (Figure 5.3 — Rural vs Urban Internet Access & Digital Literacy).',
   'Ministry of Electronics and Information Technology (MeitY), Government of India — Digital India & e-Governance Framework (meity.gov.in).',
-  'Ministry of Rural Development, Government of India — Rural Development Schemes & NSAP Guidelines (rural.nic.in).',
+  'Ministry of Rural Development, Government of India — Rural Development Schemes & NSAP Guidelines (rural.gov.in / nsap.dord.gov.in).',
   'Unique Identification Authority of India (UIDAI) & DigiLocker Official Documentation (uidai.gov.in, digilocker.gov.in).',
   'National Payments Corporation of India (NPCI) — BHIM UPI Citizen Safety Guidelines (bhimupi.org.in).',
   'Indian Cyber Crime Coordination Centre (I4C) — National Cybercrime Reporting Portal & Helpline 1930 (cybercrime.gov.in).',

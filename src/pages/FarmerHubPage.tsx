@@ -90,6 +90,7 @@ export const FarmerHubPage: React.FC = () => {
                 href="https://mausam.imd.gov.in/"
                 target="_blank"
                 rel="noopener noreferrer"
+                referrerPolicy="no-referrer"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#0F766E] hover:bg-[var(--bg-surface-muted)] dark:text-[#2DD4BF]"
               >
                 Live IMD Mausam
@@ -211,9 +212,10 @@ export const FarmerHubPage: React.FC = () => {
                 </h2>
               </div>
               <a
-                href="https://www.enam.gov.in/"
+                href="https://enam.gov.in/web/"
                 target="_blank"
                 rel="noopener noreferrer"
+                referrerPolicy="no-referrer"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3.5 text-xs font-semibold text-[#D95B07] hover:bg-[var(--bg-surface-muted)] dark:text-[#F97316]"
               >
                 Check Official e-NAM Portal

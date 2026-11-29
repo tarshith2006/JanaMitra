@@ -28,11 +28,13 @@ async function startServer() {
 
   app.set('trust proxy', 1);
 
-  // Security headers (frameguard disabled so AI Studio iframe preview works seamlessly)
+  // Security headers (frameguard & cross-origin opener/resource policies relaxed for iframe preview and external portal links)
   app.use(
     helmet({
       contentSecurityPolicy: false,
       crossOriginEmbedderPolicy: false,
+      crossOriginOpenerPolicy: false,
+      crossOriginResourcePolicy: false,
       frameguard: false,
     })
   );

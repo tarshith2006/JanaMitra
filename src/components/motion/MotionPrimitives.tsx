@@ -57,34 +57,25 @@ interface MagneticButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
   children,
   className = '',
-  strength = 10,
+  strength = 8,
   onClick,
   ...rest
 }) => {
   const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLButtonElement>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [ripple, setRipple] = useState<{ x: number; y: number; id: number } | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (reduced || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width - 0.5;
     const relY = (e.clientY - rect.top) / rect.height - 0.5;
-    setOffset({ x: relX * strength, y: relY * strength });
+    ref.current.style.transform = `translate3d(${relX * strength}px, ${relY * strength}px, 0)`;
   };
 
   const handleMouseLeave = () => {
-    setOffset({ x: 0, y: 0 });
-  };
-
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!reduced && ref.current) {
-      const rect = ref.current.getBoundingClientRect();
-      setRipple({ x: e.clientX - rect.left, y: e.clientY - rect.top, id: Date.now() });
-      window.setTimeout(() => setRipple(null), 450);
+    if (ref.current) {
+      ref.current.style.transform = 'translate3d(0, 0, 0)';
     }
-    onClick?.(e);
   };
 
   return (
@@ -93,22 +84,13 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       type={rest.type || 'button'}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onClick={handleClick}
+      onClick={onClick}
       style={{
-        transform: reduced ? undefined : `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-        transition: 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+        transition: 'transform 150ms cubic-bezier(0.16, 1, 0.3, 1)',
       }}
-      className={`relative overflow-hidden whitespace-nowrap shrink-0 ${className}`}
+      className={`relative overflow-hidden whitespace-nowrap shrink-0 active:scale-[0.98] ${className}`}
       {...rest}
     >
-      {ripple && (
-        <span
-          key={ripple.id}
-          aria-hidden="true"
-          className="pointer-events-none absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/30 animate-ping"
-          style={{ left: ripple.x, top: ripple.y }}
-        />
-      )}
       <span className="relative z-10 inline-flex items-center justify-center gap-2">{children}</span>
     </button>
   );
@@ -121,53 +103,15 @@ interface TiltCard3DProps {
 
 export const TiltCard3D: React.FC<TiltCard3DProps> = ({ children, className = '' }) => {
   const reduced = usePrefersReducedMotion();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduced || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - y) * 8,
-      ry: (x - 0.5) * 8,
-      gx: x * 100,
-      gy: y * 100,
-      active: true,
-    });
-  };
-
-  const handleLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-  };
 
   return (
     <div
-      ref={cardRef}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      style={
+      className={`relative overflow-hidden ${
         reduced
-          ? undefined
-          : {
-              transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-              transition: tilt.active
-                ? 'transform 80ms linear'
-                : 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }
-      }
-      className={`relative overflow-hidden ${className}`}
+          ? ''
+          : 'transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md'
+      } ${className}`}
     >
-      {!reduced && tilt.active && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 opacity-40"
-          style={{
-            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.28), transparent 58%)`,
-          }}
-        />
-      )}
       {children}
     </div>
   );
@@ -192,10 +136,10 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.42, delay, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.2, delay: Math.min(delay, 0.12), ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -214,7 +158,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   target,
   suffix = '',
   prefix = '',
-  durationMs = 900,
+  durationMs = 700,
   className = '',
 }) => {
   const reduced = usePrefersReducedMotion();
@@ -271,10 +215,9 @@ export const PageTransition: React.FC<{ children: React.ReactNode }> = ({ childr
   }
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -283,35 +226,56 @@ export const PageTransition: React.FC<{ children: React.ReactNode }> = ({ childr
 
 export const CustomCursor: React.FC = () => {
   const reduced = usePrefersReducedMotion();
-  const [pos, setPos] = useState<{ x: number; y: number; visible: boolean }>({
-    x: -100,
-    y: -100,
-    visible: false,
-  });
+  const cursorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (reduced) return;
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!isFinePointer) return;
+    if (typeof window === 'undefined' || !window.matchMedia('(pointer: fine)').matches) return;
 
-    const onMove = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY, visible: true });
-    const onLeave = () => setPos((p) => ({ ...p, visible: false }));
+    let rafId = 0;
+    let latestX = -100;
+    let latestY = -100;
+
+    const flush = () => {
+      rafId = 0;
+      const el = cursorRef.current;
+      if (el) {
+        el.style.transform = `translate3d(${latestX - 12}px, ${latestY - 12}px, 0)`;
+        el.style.opacity = '1';
+      }
+    };
+
+    const onMove = (e: MouseEvent) => {
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (!rafId) {
+        rafId = requestAnimationFrame(flush);
+      }
+    };
+
+    const onLeave = () => {
+      if (cursorRef.current) {
+        cursorRef.current.style.opacity = '0';
+      }
+    };
 
     window.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('mouseleave', onLeave);
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseleave', onLeave);
     };
   }, [reduced]);
 
-  if (reduced || !pos.visible) return null;
+  if (reduced) return null;
 
   return (
     <div
+      ref={cursorRef}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#D95B07]/60 transition-transform duration-75 lg:block"
-      style={{ transform: `translate3d(${pos.x - 12}px, ${pos.y - 12}px, 0)` }}
+      className="pointer-events-none fixed left-0 top-0 z-[70] hidden h-6 w-6 rounded-full border border-[#D95B07]/60 opacity-0 will-change-transform lg:block"
+      style={{ transform: 'translate3d(-100px, -100px, 0)' }}
     />
   );
 };

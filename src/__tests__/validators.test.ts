@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getAskGramSevaReply } from '../../shared/data/chatbot.ts';
-import { matchSchemes } from '../../shared/data/schemes.ts';
+import { matchSchemes, WELFARE_SCHEMES } from '../../shared/data/schemes.ts';
 import { GOVERNANCE_SERVICES } from '../../shared/data/services.ts';
 import {
   calculateSafetyScore,
@@ -25,10 +25,34 @@ describe('Privacy & Security Validators', () => {
     expect(rejected.success).toBe(false);
   });
 
-  it('validates that every listed service links exclusively to official government/NPCI portals', () => {
+  it('validates that every service and scheme links exclusively to live official government/NPCI portals', () => {
+    const deprecatedHosts = new Set([
+      'services.india.gov.in',
+      'nsap.nic.in',
+      'rural.nic.in',
+      'pmayg.nic.in',
+      'www.enam.gov.in',
+      'gramawardsachivalayam.ap.gov.in',
+    ]);
+
     for (const srv of GOVERNANCE_SERVICES) {
       expect(isOfficialPortalUrl(srv.officialPortalUrl)).toBe(true);
+      expect(deprecatedHosts.has(new URL(srv.officialPortalUrl).hostname)).toBe(false);
+      if (srv.alternatePortalUrl) {
+        expect(isOfficialPortalUrl(srv.alternatePortalUrl)).toBe(true);
+        expect(deprecatedHosts.has(new URL(srv.alternatePortalUrl).hostname)).toBe(false);
+      }
     }
+
+    for (const scheme of WELFARE_SCHEMES) {
+      expect(isOfficialPortalUrl(scheme.officialPortalUrl)).toBe(true);
+      expect(deprecatedHosts.has(new URL(scheme.officialPortalUrl).hostname)).toBe(false);
+      if (scheme.alternatePortalUrl) {
+        expect(isOfficialPortalUrl(scheme.alternatePortalUrl)).toBe(true);
+        expect(deprecatedHosts.has(new URL(scheme.alternatePortalUrl).hostname)).toBe(false);
+      }
+    }
+
     expect(isOfficialPortalUrl('https://pmkisan-bonus.xyz')).toBe(false);
     expect(isOfficialPortalUrl('http://pmkisan.gov.in')).toBe(false);
   });

@@ -44,15 +44,28 @@ export const StaySafePage: React.FC = () => {
             <PhoneCall className="h-4 w-4" />
             National Cybercrime Helpline: <span className="font-mono-tabular text-base">1930</span>
           </p>
-          <a
-            href="https://cybercrime.gov.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] underline"
-          >
-            Report online at cybercrime.gov.in
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a
+              href="https://www.mha.gov.in/en/divisionofmha/cyber-and-information-security-cis-division"
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] underline"
+            >
+              MHA Cyber Safety Division
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href="https://cybercrime.gov.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] underline"
+            >
+              cybercrime.gov.in (India Direct)
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
       </div>
 
