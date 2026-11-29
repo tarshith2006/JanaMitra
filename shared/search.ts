@@ -33,8 +33,136 @@ export const POPULAR_SEARCH_TOPICS = [
   'Land Records',
 ] as const;
 
+/**
+ * Multilingual keyword bridge so spoken or typed Telugu & Hindi civic queries
+ * resolve directly to matching e-governance services, schemes, and literacy lessons.
+ */
+const MULTILINGUAL_SYNONYMS: Array<[string, string[]]> = [
+  // Aadhaar
+  ['ఆధార్', ['aadhaar', 'uidai']],
+  ['आधार', ['aadhaar', 'uidai']],
+  ['adhar', ['aadhaar']],
+  // Certificates (Birth, Caste, Income)
+  ['సర్టిఫికెట్', ['certificate', 'certificates']],
+  ['సర్టిఫికెట్లు', ['certificate', 'certificates']],
+  ['ధృవీకరణ', ['certificate']],
+  ['ఆదాయ', ['income', 'certificate']],
+  ['కుల', ['caste', 'certificate']],
+  ['జనన', ['birth', 'certificate']],
+  ['प्रमाण', ['certificate']],
+  ['सर्टिफिकेट', ['certificate']],
+  ['आय', ['income', 'certificate']],
+  ['जाति', ['caste', 'certificate']],
+  ['जन्म', ['birth', 'certificate']],
+  // Land Records
+  ['భూమి', ['land', 'records']],
+  ['అడంగల్', ['adangal', 'land']],
+  ['పట్టాదార్', ['land', 'pattadar']],
+  ['भूमि', ['land', 'records']],
+  ['जमीन', ['land', 'records']],
+  ['खसरा', ['land', 'records']],
+  // Pensions
+  ['పెన్షన్', ['pension', 'nsap']],
+  ['పింఛన్', ['pension', 'nsap']],
+  ['పింఛను', ['pension', 'nsap']],
+  ['వృద్ధాప్య', ['pension', 'elderly']],
+  ['पेंशन', ['pension', 'nsap']],
+  ['वृद्धावस्था', ['pension', 'elderly']],
+  ['विधवा', ['widow', 'pension']],
+  // DigiLocker
+  ['డిజిలాకర్', ['digilocker']],
+  ['डिजिलॉकर', ['digilocker']],
+  // UPI / BHIM / Payments / DBT
+  ['యూపీఐ', ['upi', 'bhim']],
+  ['యుపిఐ', ['upi', 'bhim']],
+  ['భీమ్', ['bhim', 'upi']],
+  ['చెల్లింపు', ['upi', 'payment']],
+  ['చెల్లింపులు', ['upi', 'payments']],
+  ['यूपीआई', ['upi', 'bhim']],
+  ['भीम', ['bhim', 'upi']],
+  ['भुगतान', ['payment', 'upi']],
+  ['सब्सिडी', ['dbt', 'subsidy']],
+  ['సబ్సిడీ', ['dbt', 'subsidy']],
+  // Farmers / PM-KISAN / Crop Insurance / e-NAM / Weather
+  ['కిసాన్', ['kisan', 'pm-kisan']],
+  ['రైతు', ['farmer', 'pm-kisan']],
+  ['రైతులు', ['farmer', 'agriculture']],
+  ['పంట', ['crop', 'pmfby']],
+  ['బీమా', ['insurance', 'pmfby']],
+  ['మండి', ['mandi', 'enam']],
+  ['వాతావరణం', ['weather', 'imd']],
+  ['వర్షం', ['weather', 'rainfall']],
+  ['किसान', ['farmer', 'pm-kisan']],
+  ['फसल', ['crop', 'pmfby']],
+  ['बीमा', ['insurance', 'pmfby']],
+  ['मंडी', ['mandi', 'enam']],
+  ['मौसम', ['weather', 'imd']],
+  ['बारिश', ['weather', 'rainfall']],
+  // Scholarships / Education / Literacy
+  ['స్కాలర్‌షిప్', ['scholarship', 'student']],
+  ['స్కాలర్షిప్', ['scholarship', 'student']],
+  ['విద్యార్థి', ['student', 'scholarship']],
+  ['పాఠం', ['lesson', 'literacy']],
+  ['స్మార్ట్‌ఫోన్', ['smartphone']],
+  ['స్మార్ట్ఫోన్', ['smartphone']],
+  ['మొబైల్', ['smartphone', 'mobile']],
+  ['छात्रवृत्ति', ['scholarship', 'student']],
+  ['छात्र', ['student', 'scholarship']],
+  ['स्मार्टफोन', ['smartphone']],
+  ['मोबाइल', ['smartphone', 'mobile']],
+  ['साक्षरता', ['literacy']],
+  // Health / Housing / Business / Panchayat / Grievance / Women
+  ['ఆయుష్మాన్', ['ayushman', 'pm-jay']],
+  ['ఆరోగ్యం', ['health', 'ayushman']],
+  ['आयुष्मान', ['ayushman', 'pm-jay']],
+  ['स्वास्थ्य', ['health', 'ayushman']],
+  ['ఇల్లు', ['house', 'pmay-g']],
+  ['ఆవాస్', ['awaas', 'pmay-g']],
+  ['आवास', ['awaas', 'pmay-g']],
+  ['घर', ['house', 'pmay-g']],
+  ['పంచాయతీ', ['panchayat', 'e-gram']],
+  ['సచివాలయం', ['sachivalayam', 'andhra']],
+  ['पंचायत', ['panchayat', 'e-gram']],
+  ['ఫిర్యాదు', ['grievance', 'cpgrams']],
+  ['शिकायत', ['grievance', 'cpgrams']],
+  ['వ్యాపారం', ['business', 'udyam', 'mudra']],
+  ['ముద్ర', ['mudra']],
+  ['ఉద్యం', ['udyam', 'msme']],
+  ['व्यापार', ['business', 'udyam', 'mudra']],
+  ['मुद्रा', ['mudra']],
+  ['उद्यम', ['udyam', 'msme']],
+  ['విశ్వకర్మ', ['vishwakarma']],
+  ['विश्वकर्मा', ['vishwakarma']],
+  ['మహిళ', ['woman', 'shg']],
+  ['महिला', ['woman', 'shg']],
+  ['సైబర్', ['safe', 'fraud']],
+  ['మోసం', ['fraud', 'scam', 'safe']],
+  ['साइबर', ['safe', 'fraud']],
+  ['ठगी', ['fraud', 'scam', 'safe']],
+];
+
+function expandQueryTokenGroups(normalized: string): string[][] {
+  const cleaned = normalized.replace(/[.,!?;:।|]+/g, ' ').trim();
+  const rawTokens = cleaned.split(/\s+/).filter(Boolean);
+  return rawTokens.map((token) => {
+    const alts = new Set<string>([token]);
+    for (const [nativeTerm, englishTerms] of MULTILINGUAL_SYNONYMS) {
+      if (
+        token === nativeTerm ||
+        token.includes(nativeTerm) ||
+        (token.length >= 3 && nativeTerm.includes(token))
+      ) {
+        for (const eng of englishTerms) {
+          alts.add(eng);
+        }
+      }
+    }
+    return Array.from(alts);
+  });
+}
+
 function scoreTextMatch(
-  tokens: string[],
+  tokenGroups: string[][],
   rawQuery: string,
   primaryFields: string[],
   secondaryFields: string[]
@@ -43,16 +171,15 @@ function scoreTextMatch(
   const secondaryLower = secondaryFields.join(' ').toLowerCase();
   const combined = `${primaryLower} ${secondaryLower}`;
 
-  // Require every query token to appear somewhere in combined text
-  for (const token of tokens) {
-    if (!combined.includes(token)) {
+  // Each token group must match via either the original token or a mapped synonym
+  for (const group of tokenGroups) {
+    if (!group.some((candidate) => combined.includes(candidate))) {
       return 0;
     }
   }
 
   let score = 0;
 
-  // Strong boosts for exact phrase & title prefix matches
   if (primaryFields[0]?.toLowerCase().startsWith(rawQuery)) {
     score += 120;
   } else if (primaryLower.includes(rawQuery)) {
@@ -61,10 +188,10 @@ function scoreTextMatch(
     score += 35;
   }
 
-  for (const token of tokens) {
-    if (primaryLower.includes(token)) {
+  for (const group of tokenGroups) {
+    if (group.some((candidate) => primaryLower.includes(candidate))) {
       score += 25;
-    } else if (secondaryLower.includes(token)) {
+    } else if (group.some((candidate) => secondaryLower.includes(candidate))) {
       score += 10;
     }
   }
@@ -82,13 +209,16 @@ export function searchGramSeva(
     return { all: [], services: [], schemes: [], literacy: [] };
   }
 
-  const tokens = normalized.split(/\s+/).filter(Boolean);
+  const tokenGroups = expandQueryTokenGroups(normalized);
+  if (tokenGroups.length === 0) {
+    return { all: [], services: [], schemes: [], literacy: [] };
+  }
 
   const services: GlobalSearchResult[] = [];
   if (filter === 'all' || filter === 'service') {
     for (const srv of GOVERNANCE_SERVICES) {
       const score = scoreTextMatch(
-        tokens,
+        tokenGroups,
         normalized,
         [srv.name, srv.shortName, srv.category, srv.officialPortalLabel],
         [srv.summary, srv.whoItIsFor, ...srv.documentsNeeded, ...srv.steps, srv.cscTip]
@@ -112,7 +242,7 @@ export function searchGramSeva(
   if (filter === 'all' || filter === 'scheme') {
     for (const scheme of WELFARE_SCHEMES) {
       const score = scoreTextMatch(
-        tokens,
+        tokenGroups,
         normalized,
         [scheme.name, scheme.ministry, scheme.level, ...scheme.occupations],
         [scheme.benefitSummary, scheme.eligibilitySummary, ...scheme.howToApply, ...scheme.documents]
@@ -136,7 +266,7 @@ export function searchGramSeva(
   if (filter === 'all' || filter === 'literacy') {
     for (const lesson of LITERACY_LESSONS) {
       const score = scoreTextMatch(
-        tokens,
+        tokenGroups,
         normalized,
         [lesson.title, lesson.badgeName, lesson.level],
         [

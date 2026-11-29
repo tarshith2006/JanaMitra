@@ -91,4 +91,123 @@ describe('Core Page Component Tests', () => {
     });
     expect(screen.getByText(/Back online/i)).toBeInTheDocument();
   });
+
+  it('supports microphone voice search in English, Hindi, and Telugu in GlobalSearchBar', () => {
+    const instances: Array<{
+      lang: string;
+      onstart: (() => void) | null;
+      onresult: ((event: unknown) => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+      stop: () => void;
+      abort: () => void;
+    }> = [];
+
+    class MockSpeechRecognition {
+      lang = 'en-IN';
+      continuous = false;
+      interimResults = true;
+      maxAlternatives = 1;
+      onstart: (() => void) | null = null;
+      onresult: ((event: unknown) => void) | null = null;
+      onerror: ((event: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+
+      constructor() {
+        instances.push(this);
+      }
+
+      start() {
+        this.onstart?.();
+      }
+
+      stop() {
+        this.onend?.();
+      }
+
+      abort() {
+        this.onend?.();
+      }
+    }
+
+    const win = window as unknown as { SpeechRecognition?: unknown };
+    const original = win.SpeechRecognition;
+    win.SpeechRecognition = MockSpeechRecognition;
+
+    try {
+      render(
+        <MemoryRouter>
+          <GlobalSearchBar />
+        </MemoryRouter>
+      );
+
+      // Start English voice search from desktop search bar
+      const voiceBtn = screen.getByRole('button', { name: /voice search/i });
+      fireEvent.click(voiceBtn);
+
+      expect(instances).toHaveLength(1);
+      expect(instances[0].lang).toBe('en-IN');
+
+      // Simulate spoken English query
+      act(() => {
+        instances[0].onresult?.({
+          resultIndex: 0,
+          results: {
+            length: 1,
+            0: { isFinal: true, length: 1, 0: { transcript: 'DigiLocker.' } },
+          },
+        });
+        instances[0].onend?.();
+      });
+
+      const input = screen.getByRole('searchbox', {
+        name: /search services, schemes, or literacy lessons/i,
+      }) as HTMLInputElement;
+      expect(input.value).toBe('DigiLocker');
+      expect(screen.getByText(/DigiLocker Digital Document Wallet/i)).toBeInTheDocument();
+
+      // Switch voice language to Hindi and speak किसान
+      fireEvent.click(screen.getByRole('button', { name: /voice language: हिन्दी/i }));
+      fireEvent.click(screen.getByRole('button', { name: /voice search/i }));
+      expect(instances).toHaveLength(2);
+      expect(instances[1].lang).toBe('hi-IN');
+
+      act(() => {
+        instances[1].onresult?.({
+          resultIndex: 0,
+          results: {
+            length: 1,
+            0: { isFinal: true, length: 1, 0: { transcript: 'किसान' } },
+          },
+        });
+        instances[1].onend?.();
+      });
+
+      expect(input.value).toBe('किसान');
+      expect(screen.getAllByText(/PM-KISAN Samman Nidhi/i).length).toBeGreaterThanOrEqual(1);
+
+      // Switch voice language to Telugu and verify te-IN locale
+      fireEvent.click(screen.getByRole('button', { name: /voice language: తెలుగు/i }));
+      fireEvent.click(screen.getByRole('button', { name: /voice search/i }));
+      expect(instances).toHaveLength(3);
+      expect(instances[2].lang).toBe('te-IN');
+
+      act(() => {
+        instances[2].onresult?.({
+          resultIndex: 0,
+          results: {
+            length: 1,
+            0: { isFinal: true, length: 1, 0: { transcript: 'ఆధార్' } },
+          },
+        });
+        instances[2].onend?.();
+      });
+
+      expect(input.value).toBe('ఆధార్');
+      expect(screen.getByText(/Aadhaar Services \(UIDAI\)/i)).toBeInTheDocument();
+    } finally {
+      win.SpeechRecognition = original;
+    }
+  });
 });
+

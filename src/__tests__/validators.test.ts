@@ -118,4 +118,23 @@ describe('Scheme Matching & Scoring Utilities', () => {
     expect(filteredSchemesOnly.services.length).toBe(0);
     expect(filteredSchemesOnly.literacy.length).toBe(0);
   });
+
+  it('resolves Telugu and Hindi spoken search terms to matching services, schemes, and lessons', () => {
+    const teAadhaar = searchGramSeva('ఆధార్');
+    expect(teAadhaar.services.some((r) => r.to === '/services?service=aadhaar')).toBe(true);
+
+    const teFarmer = searchGramSeva('రైతు');
+    expect(teFarmer.schemes.some((r) => r.to === '/schemes?scheme=pm-kisan')).toBe(true);
+
+    const hiKisan = searchGramSeva('किसान');
+    expect(hiKisan.services.some((r) => r.to === '/services?service=pm-kisan')).toBe(true);
+    expect(hiKisan.schemes.some((r) => r.to === '/schemes?scheme=pm-kisan')).toBe(true);
+
+    const hiPension = searchGramSeva('पेंशन');
+    expect(hiPension.services.some((r) => r.to === '/services?service=pensions')).toBe(true);
+
+    const hiScholarship = searchGramSeva('छात्रवृत्ति', 'scheme');
+    expect(hiScholarship.schemes.length).toBeGreaterThan(0);
+  });
 });
+

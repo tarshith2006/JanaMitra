@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -6,7 +6,10 @@ import {
   BookOpen,
   FileCheck2,
   Landmark,
+  Loader2,
+  Mic,
   Search,
+  Square,
   X,
 } from 'lucide-react';
 import {
@@ -16,9 +19,23 @@ import {
   type SearchCategoryFilter,
 } from '../../shared/search.ts';
 import { prefetchRoute } from '../App.tsx';
+import { useVoiceSearch, type VoiceLang } from '../hooks/useVoiceSearch.ts';
+
+const VOICE_LANG_OPTIONS: Array<{ code: VoiceLang; short: string; label: string }> = [
+  { code: 'en', short: 'EN', label: 'English' },
+  { code: 'te', short: 'తె', label: 'తెలుగు' },
+  { code: 'hi', short: 'हिं', label: 'हिन्दी' },
+];
+
+function normalizeAppLang(language?: string): VoiceLang {
+  if (!language) return 'en';
+  if (language.startsWith('te')) return 'te';
+  if (language.startsWith('hi')) return 'hi';
+  return 'en';
+}
 
 export const GlobalSearchBar: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -27,10 +44,50 @@ export const GlobalSearchBar: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [voiceLang, setVoiceLang] = useState<VoiceLang>(() =>
+    normalizeAppLang(i18n.language)
+  );
 
   const containerRef = useRef<HTMLDivElement>(null);
   const desktopInputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setVoiceLang(normalizeAppLang(i18n.language));
+  }, [i18n.language]);
+
+  const handleVoiceTranscript = useCallback((spokenText: string) => {
+    setQuery(spokenText);
+    setFilter('all');
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      setOpen(true);
+    }
+  }, []);
+
+  const {
+    isListening,
+    isTranscribing,
+    interimTranscript,
+    errorCode,
+    errorMessage,
+    clearError,
+    stopListening,
+    toggleListening,
+  } = useVoiceSearch({
+    lang: voiceLang,
+    onTranscript: handleVoiceTranscript,
+  });
+
+  const activeVoiceOption =
+    VOICE_LANG_OPTIONS.find((opt) => opt.code === voiceLang) ?? VOICE_LANG_OPTIONS[0];
+
+  const voiceErrorText = useMemo(() => {
+    if (!errorCode) return null;
+    if (errorCode === 'permission_denied') return t('search.voicePermissionDenied');
+    if (errorCode === 'no_speech') return t('search.voiceNoSpeech');
+    if (errorCode === 'unsupported') return t('search.voiceUnsupported');
+    return errorMessage || t('search.voiceFailed');
+  }, [errorCode, errorMessage, t]);
 
   const fullResults = useMemo(() => searchGramSeva(query, 'all', 5), [query]);
   const filteredResults = useMemo(() => {
@@ -68,11 +125,12 @@ export const GlobalSearchBar: React.FC = () => {
     setActiveIndex(0);
   }, [query, filter]);
 
-  // Close panels on route change
+  // Close panels and stop active voice capture on route change
   useEffect(() => {
     setOpen(false);
     setMobileOpen(false);
-  }, [location.pathname, location.search]);
+    stopListening();
+  }, [location.pathname, location.search, stopListening]);
 
   // Close desktop dropdown on outside click
   useEffect(() => {
@@ -80,11 +138,12 @@ export const GlobalSearchBar: React.FC = () => {
     const handlePointerDown = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
+        stopListening();
       }
     };
     document.addEventListener('mousedown', handlePointerDown);
     return () => document.removeEventListener('mousedown', handlePointerDown);
-  }, [open]);
+  }, [open, stopListening]);
 
   // Focus mobile search input when sheet opens
   useEffect(() => {
@@ -125,23 +184,49 @@ export const GlobalSearchBar: React.FC = () => {
       } else if (e.key === 'Escape' && (open || mobileOpen)) {
         setOpen(false);
         setMobileOpen(false);
+        stopListening();
         desktopInputRef.current?.blur();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, mobileOpen]);
+  }, [open, mobileOpen, stopListening]);
+
+  const closeMobileSheet = () => {
+    stopListening();
+    setMobileOpen(false);
+  };
 
   const selectResult = (item: GlobalSearchResult) => {
+    stopListening();
     setOpen(false);
     setMobileOpen(false);
     setQuery('');
     navigate(item.to);
   };
 
+  const handleVoiceButtonClick = (origin: 'desktop' | 'mobile') => {
+    clearError();
+    if (origin === 'desktop') {
+      setOpen(true);
+    } else {
+      setMobileOpen(true);
+    }
+    toggleListening();
+  };
+
+  const handleVoiceLangSelect = (code: VoiceLang) => {
+    if (isListening) {
+      stopListening();
+    }
+    clearError();
+    setVoiceLang(code);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
+      stopListening();
       setOpen(false);
       setMobileOpen(false);
       e.currentTarget.blur();
@@ -235,6 +320,101 @@ export const GlobalSearchBar: React.FC = () => {
 
     return (
       <div>
+        {/* Voice language switcher & live capture status bar */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 py-2 text-xs ${
+            isListening
+              ? 'bg-[#FEF2F2] dark:bg-[#451A1A]/50'
+              : 'bg-[var(--bg-canvas)]/70'
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            {isListening ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#DC2626]"
+                />
+                <span className="truncate font-semibold text-[#B91C1C] dark:text-[#FCA5A5]">
+                  {t('search.voiceListening')} ({activeVoiceOption.label})
+                </span>
+                {interimTranscript && (
+                  <span className="truncate text-[var(--text-secondary)]">
+                    “{interimTranscript}”
+                  </span>
+                )}
+              </>
+            ) : isTranscribing ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#D95B07]" />
+                <span className="font-medium text-[var(--text-primary)]">
+                  {t('search.voiceTranscribing')}
+                </span>
+              </>
+            ) : (
+              <>
+                <Mic className="h-3.5 w-3.5 shrink-0 text-[#D95B07] dark:text-[#F97316]" />
+                <span className="font-medium text-[var(--text-secondary)]">
+                  {t('search.voiceLanguage')}
+                </span>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {isListening && (
+              <button
+                type="button"
+                onClick={stopListening}
+                className="inline-flex items-center gap-1 rounded-md bg-[#DC2626] px-2 py-0.5 text-[11px] font-semibold text-white transition hover:bg-[#B91C1C]"
+              >
+                <Square className="h-2.5 w-2.5 fill-current" />
+                <span>{t('search.voiceStop')}</span>
+              </button>
+            )}
+            <div
+              role="group"
+              aria-label={t('search.voiceLanguage')}
+              className="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+            >
+              {VOICE_LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => handleVoiceLangSelect(opt.code)}
+                  aria-pressed={voiceLang === opt.code}
+                  aria-label={`${t('search.voiceLanguage')}: ${opt.label}`}
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                    voiceLang === opt.code
+                      ? 'bg-[#0C1B33] text-white dark:bg-[#F97316] dark:text-slate-950'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Voice error banner */}
+        {voiceErrorText && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[#FFF7ED] px-3 py-2 text-xs text-[#9A3412] dark:bg-[#431407]/60 dark:text-[#FDBA74]"
+          >
+            <span>{voiceErrorText}</span>
+            <button
+              type="button"
+              onClick={clearError}
+              aria-label={t('common.close')}
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded hover:bg-black/10 dark:hover:bg-white/10"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         {hasQuery ? (
           <>
             {/* Interactive segmented filter tabs */}
@@ -274,6 +454,7 @@ export const GlobalSearchBar: React.FC = () => {
                     type="button"
                     onClick={() => {
                       const q = query.trim();
+                      stopListening();
                       setOpen(false);
                       setMobileOpen(false);
                       navigate(`/services?q=${encodeURIComponent(q)}`);
@@ -285,6 +466,7 @@ export const GlobalSearchBar: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      stopListening();
                       setOpen(false);
                       setMobileOpen(false);
                       navigate('/help-desk');
@@ -338,9 +520,10 @@ export const GlobalSearchBar: React.FC = () => {
                 </button>
               ))}
             </div>
-            <p className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-muted)]">
-              {t('search.hint')}
-            </p>
+            <div className="mt-3 space-y-1 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-muted)]">
+              <p>{t('search.voiceHint')}</p>
+              <p>{t('search.hint')}</p>
+            </div>
           </div>
         )}
       </div>
@@ -366,32 +549,58 @@ export const GlobalSearchBar: React.FC = () => {
               setOpen(true);
             }}
             onKeyDown={handleKeyDown}
-            placeholder={t('search.shortPlaceholder')}
+            placeholder={
+              isListening
+                ? `${t('search.voiceListening')} (${activeVoiceOption.short})`
+                : t('search.shortPlaceholder')
+            }
             aria-label={t('search.ariaLabel')}
             aria-expanded={open}
             aria-controls="global-search-results"
-            className="h-9 w-40 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-8 pr-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[#D95B07] focus:outline-none lg:w-48 xl:w-60"
+            className={`h-9 w-44 rounded-lg border bg-[var(--bg-canvas)] pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[#D95B07] focus:outline-none lg:w-52 xl:w-64 ${
+              query ? 'pr-14' : 'pr-9'
+            } ${
+              isListening
+                ? 'border-[#DC2626] ring-1 ring-[#DC2626]/30'
+                : 'border-[var(--border-subtle)]'
+            }`}
           />
-          {query ? (
+          <div className="absolute right-1.5 flex items-center gap-0.5">
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  desktopInputRef.current?.focus();
+                }}
+                aria-label={t('search.clear')}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => {
-                setQuery('');
-                desktopInputRef.current?.focus();
-              }}
-              aria-label={t('search.clear')}
-              className="absolute right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+              onClick={() => handleVoiceButtonClick('desktop')}
+              disabled={isTranscribing}
+              aria-label={isListening ? t('search.voiceStop') : t('search.voiceStart')}
+              aria-pressed={isListening}
+              title={isListening ? t('search.voiceStop') : t('search.voiceStart')}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                isListening
+                  ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[#D95B07] dark:hover:text-[#F97316]'
+              } disabled:opacity-60`}
             >
-              <X className="h-3.5 w-3.5" />
+              {isTranscribing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : isListening ? (
+                <Square className="h-2.5 w-2.5 fill-current" />
+              ) : (
+                <Mic className="h-3.5 w-3.5" />
+              )}
             </button>
-          ) : (
-            <kbd
-              aria-hidden="true"
-              className="pointer-events-none absolute right-2 hidden font-mono text-[10px] text-[var(--text-muted)] xl:inline"
-            >
-              /
-            </kbd>
-          )}
+          </div>
         </div>
 
         {open && (
@@ -422,7 +631,7 @@ export const GlobalSearchBar: React.FC = () => {
           aria-label={t('search.ariaLabel')}
           className="fixed inset-0 z-[60] flex flex-col bg-black/50 p-3 pt-4 md:hidden"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setMobileOpen(false);
+            if (e.target === e.currentTarget) closeMobileSheet();
           }}
         >
           <div className="mx-auto w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl">
@@ -434,7 +643,11 @@ export const GlobalSearchBar: React.FC = () => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={t('search.placeholder')}
+                placeholder={
+                  isListening
+                    ? `${t('search.voiceListening')} (${activeVoiceOption.label})`
+                    : t('search.placeholder')
+                }
                 aria-label={t('search.ariaLabel')}
                 className="min-h-[40px] flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
               />
@@ -450,7 +663,27 @@ export const GlobalSearchBar: React.FC = () => {
               )}
               <button
                 type="button"
-                onClick={() => setMobileOpen(false)}
+                onClick={() => handleVoiceButtonClick('mobile')}
+                disabled={isTranscribing}
+                aria-label={isListening ? t('search.voiceStop') : t('search.voiceStart')}
+                aria-pressed={isListening}
+                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                  isListening
+                    ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
+                    : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[#D95B07]'
+                } disabled:opacity-60`}
+              >
+                {isTranscribing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : isListening ? (
+                  <Square className="h-3 w-3 fill-current" />
+                ) : (
+                  <Mic className="h-4 w-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={closeMobileSheet}
                 className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
               >
                 {t('common.close')}
