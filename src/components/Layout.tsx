@@ -9,7 +9,6 @@ import {
   Menu,
   Moon,
   Sun,
-  WifiOff,
   X,
 } from 'lucide-react';
 import { setAppLanguage } from '../i18n/index.ts';
@@ -20,6 +19,7 @@ import { useAppStore } from '../store/useAppStore.ts';
 import { prefetchRoute } from '../App.tsx';
 import { AskGramSevaWidget } from './AskGramSevaWidget.tsx';
 import { GlobalSearchBar } from './GlobalSearchBar.tsx';
+import { OfflineStatusManager } from './OfflineStatusManager.tsx';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
@@ -323,27 +323,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         )}
       </header>
 
-      {/* Offline banner & sync toast */}
-      {!isOnline && (
-        <div
-          role="status"
-          className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-xs font-medium text-amber-950 dark:text-amber-200"
-        >
-          <span className="inline-flex items-center gap-2">
-            <WifiOff className="h-3.5 w-3.5 shrink-0" />
-            {t('common.offlineBanner')}
-          </span>
-        </div>
-      )}
-
-      {syncNotice && (
-        <div
-          role="status"
-          className="border-b border-emerald-500/30 bg-emerald-500/15 px-4 py-2 text-center text-xs font-medium text-emerald-950 dark:text-emerald-200"
-        >
-          {syncNotice}
-        </div>
-      )}
+      {/* Offline status bar, cached-content accessibility strip & connectivity toast notifications */}
+      <OfflineStatusManager
+        queuedSurveysCount={offlineSurveys.length}
+        syncNotice={syncNotice}
+      />
 
       <main id="main-content" className={isHome ? 'flex-1' : 'mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8'}>
         {children}
